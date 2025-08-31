@@ -1,0 +1,2 @@
+# vehicleReg,dateIso,odometer,parts(pipe-separated part:cost),notes
+GC-234-25,2025-08-09,5000,SEAT:10.0|TYRE:60.0|WHEEL:20.0|BRAKE:100.0|ACCELERATOR:40.0|BONNET:30.0,GOOD CONDITION

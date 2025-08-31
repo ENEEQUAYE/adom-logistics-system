@@ -1,0 +1,2 @@
+# packageId,origin,destination,vehicleReg,driverId,etaIso,status,routeNote
+PK001,KANESHIE,MADINA,GC-234-25,DROOO2,2025-08-10T04:14:56.411059300,Delivered,Madina

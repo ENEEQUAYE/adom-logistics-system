@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Adom Logistics — UML Class Diagram</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin: 16px; background:#fafafa; color:#111 }
+    header { display:flex; gap:12px; align-items:center; margin-bottom:12px; }
+    h1 { font-size:18px; margin:0; }
+    .controls { margin-left:auto; display:flex; gap:8px; }
+    button { padding:8px 12px; border-radius:6px; border:1px solid #ccc; background:white; cursor:pointer; }
+    button:active { transform: translateY(1px); }
+    .diagram-wrap { background:white; border:1px solid #e5e7eb; padding:12px; border-radius:8px; }
+    .mermaid { max-width: 1400px; overflow:auto; }
+    footer { margin-top:12px; font-size:13px; color:#555; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose'
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <h1>Adom Logistics — UML Class Diagram</h1>
+    <div class="controls">
+      <button id="download-svg">Download SVG</button>
+      <button id="download-png">Download PNG</button>
+      <button id="open-live">Open in mermaid.live</button>
+    </div>
+  </header>
+
+  <main class="diagram-wrap">
+    <div class="mermaid">
+classDiagram
+    direction TB
+
+    %% Domain Models
+    class Vehicle {
+        +String regNo
+        +String type
+        +long mileage
+        +double fuelLPer100km
+        +String driverId
+        +long lastServiceMileage
+        +LocalDate lastServiceDate
+    }
+
+    class Driver {
+        +String id
+        +String name
+        +int experienceYears
+        +boolean available
+        +String homeBase
+        +int recentDelays
+        +int infractions
+    }
+
+    class Delivery {
+        +String packageId
+        +String origin
+        +String destination
+        +String vehicleReg
+        +String driverId
+        +LocalDateTime eta
+        +String status
+        +String routeNote
+    }
+
+    class MaintenanceRecord {
+        +String vehicleReg
+        +LocalDate date
+        +long odometer
+        +CustomHashMap partsCosts
+        +String notes
+    }
+
+    %% Data Structures
+    class CustomArrayList~T~
+    class CustomLinkedList~T~
+    class CustomQueue~T~
+    class CustomStack~T~
+    class CustomHashMap~K,V~
+    class BinarySearchTree~T~
+    class MinHeap~T~
+
+    CustomQueue~T~ *-- CustomLinkedList~T~
+    CustomStack~T~ *-- CustomArrayList~T~
+    MinHeap~T~ *-- CustomArrayList~T~
+
+    %% Utilities
+    class Sorters
+    class BinarySearch
+
+    %% Repositories
+    class VehicleRepository {
+        +add(Vehicle v) boolean
+        +remove(String reg) Vehicle
+        +getByReg(String reg) Vehicle
+        +allVehicles() CustomArrayList~Vehicle~
+        +nextDueMaintenance() Vehicle
+        +updateService(String reg, long odo, LocalDate date) void
+    }
+
+    class DriverRepository {
+        +add(Driver d) void
+        +get(String id) Driver
+        +setAvailability(String id, boolean avail) void
+        +pollAvailable() Driver
+        +allDrivers() CustomArrayList~Driver~
+    }
+
+    class DeliveryRepository {
+        +enqueue(Delivery d) void
+        +dequeue() Delivery
+        +get(String id) Delivery
+        +allDeliveries() CustomArrayList~Delivery~
+    }
+
+    class MaintenanceRepository {
+        +add(MaintenanceRecord m) void
+        +all() CustomArrayList~MaintenanceRecord~
+        +forVehicle(String reg) CustomArrayList~MaintenanceRecord~
+    }
+
+    VehicleRepository ..> CustomHashMap~String,Vehicle~
+    VehicleRepository ..> BinarySearchTree~Vehicle~
+    VehicleRepository ..> MinHeap~Vehicle~
+    DriverRepository ..> CustomHashMap~String,Driver~
+    DriverRepository ..> CustomQueue~Driver~
+    DeliveryRepository ..> CustomHashMap~String,Delivery~
+    DeliveryRepository ..> CustomQueue~Delivery~
+    MaintenanceRepository ..> CustomArrayList~MaintenanceRecord~
+
+    %% Services
+    class DispatcherService {
+        +pickDriverFor(Delivery d) Driver
+        +pickVehicleFor(String type) Vehicle
+    }
+
+    class MaintenanceService {
+        +recordService(String reg, long odometer, String[] partNames, double[] partCosts, String notes) void
+    }
+
+    class FuelStats {
+        +double mean
+        +double stddev
+        +double upperBound
+    }
+
+    class ReportService {
+        +computeFuelStats() FuelStats
+        +sortedByFuelAscending(String algorithm) CustomArrayList~Vehicle~
+        +sortedByMileage(String algorithm) CustomArrayList~Vehicle~
+    }
+
+    class SearchService {
+        +binarySearchByReg(String regNo) Vehicle
+    }
+
+    DispatcherService ..> DriverRepository
+    DispatcherService ..> VehicleRepository
+    MaintenanceService ..> VehicleRepository
+    MaintenanceService ..> MaintenanceRepository
+    ReportService ..> VehicleRepository
+    ReportService ..> Sorters
+    SearchService ..> VehicleRepository
+    SearchService ..> BinarySearch
+    SearchService ..> Sorters
+
+    %% Persistence
+    class FileStorage {
+        +ensureFiles() void
+        +loadVehicles() CustomArrayList~Vehicle~
+        +saveVehicles(Iterable~Vehicle~ vs) void
+        +loadDrivers() CustomArrayList~Driver~
+        +saveDrivers(Iterable~Driver~ ds) void
+        +loadDeliveries() CustomArrayList~Delivery~
+        +saveDeliveries(Iterable~Delivery~ ds) void
+        +loadMaintenance() CustomArrayList~MaintenanceRecord~
+        +saveMaintenance(Iterable~MaintenanceRecord~ ms) void
+    }
+
+    FileStorage ..> Vehicle
+    FileStorage ..> Driver
+    FileStorage ..> Delivery
+    FileStorage ..> MaintenanceRecord
+
+    %% App
+    class Main
+
+    Main ..> FileStorage
+    Main ..> VehicleRepository
+    Main ..> DriverRepository
+    Main ..> DeliveryRepository
+    Main ..> MaintenanceRepository
+    Main ..> DispatcherService
+    Main ..> MaintenanceService
+    Main ..> ReportService
+    Main ..> SearchService
+    </div>
+  </main>
+
+  <footer>
+    Tip: if rendering fails inside VS Code's markdown preview, paste the same mermaid block into <a href="https://mermaid.live" target="_blank" rel="noopener">mermaid.live</a>.
+  </footer>
+
+  <script>
+    function getFirstSvg() {
+      const container = document.querySelector('.mermaid');
+      if (!container) return null;
+      const svg = container.querySelector('svg');
+      return svg;
+    }
+
+    document.getElementById('download-svg').addEventListener('click', () => {
+      const svg = getFirstSvg();
+      if (!svg) { alert('Diagram not ready yet. Wait a moment and try again.'); return; }
+      const serializer = new XMLSerializer();
+      let source = serializer.serializeToString(svg);
+      if(!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)){
+        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      if(!source.match(/^<svg[^>]+"http:\/\/www\.w3\.org\/1999\/xlink"/)){
+        source = source.replace(/^<svg/, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
+      }
+      const blob = new Blob([source], {type: 'image/svg+xml;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'adom-logistics-diagram.svg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('download-png').addEventListener('click', () => {
+      const svg = getFirstSvg();
+      if (!svg) { alert('Diagram not ready yet. Wait a moment and try again.'); return; }
+      const serializer = new XMLSerializer();
+      let source = serializer.serializeToString(svg);
+      if(!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)){
+        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      const svgBlob = new Blob([source], {type: 'image/svg+xml;charset=utf-8'});
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+        canvas.toBlob(function(blob) {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'adom-logistics-diagram.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(a.href);
+        }, 'image/png');
+        URL.revokeObjectURL(url); // Revoke SVG URL after image loads
+      };
+      img.onerror = function() {
+        alert('Failed to render PNG. Try again after the diagram loads.');
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    });
+
+    document.getElementById('open-live').addEventListener('click', () => {
+      const diagramText = document.querySelector('.mermaid').textContent;
+      const liveUrl = 'https://mermaid.live/edit#pako:' + window.btoa(unescape(encodeURIComponent(diagramText)));
+      window.open(liveUrl, '_blank');
+    });
+  </script>
+</body>
+</html>
